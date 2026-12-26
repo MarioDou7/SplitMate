@@ -72,28 +72,48 @@
         </div>
       </div>
 
-      <label
-        for="receiptFileInput"
-        class="flex flex-col items-center justify-center gap-2 w-full py-5 px-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-400 hover:bg-emerald-50/40 transition cursor-pointer text-center"
-      >
-        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-sm font-medium text-slate-800">Take photo or upload receipt</p>
-          <p class="text-xs text-slate-500 mt-0.5">Clear, flat lighting gives the best scan results</p>
-        </div>
-        <input
-          id="receiptFileInput"
-          type="file"
-          accept="image/*"
-          capture="environment"
-          class="sr-only"
-        />
-      </label>
+      <div class="grid grid-cols-2 gap-2.5">
+        <label
+          for="receiptCameraInput"
+          class="flex flex-col items-center justify-center gap-1.5 py-4 px-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-400 hover:bg-emerald-50/40 transition cursor-pointer text-center"
+        >
+          <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-slate-800">Take photo</span>
+          <input
+            id="receiptCameraInput"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            class="sr-only"
+          />
+        </label>
+
+        <label
+          for="receiptFileInput"
+          class="flex flex-col items-center justify-center gap-1.5 py-4 px-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-400 hover:bg-emerald-50/40 transition cursor-pointer text-center"
+        >
+          <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-slate-800">Upload photo</span>
+          <input
+            id="receiptFileInput"
+            type="file"
+            accept="image/*"
+            class="sr-only"
+          />
+        </label>
+      </div>
+      <p class="text-[11px] text-slate-500 text-center mt-2">Clear, flat lighting gives the best scan results</p>
 
       <!-- Image preview + Scan Progress -->
       <div id="scanPreviewWrap" class="hidden mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -396,6 +416,7 @@ Thank you for visiting!`;
 
     // DOM references
     const receiptFileInput = document.getElementById('receiptFileInput');
+    const receiptCameraInput = document.getElementById('receiptCameraInput');
     const demoScanBtn = document.getElementById('demoScanBtn');
     const scanPreviewWrap = document.getElementById('scanPreviewWrap');
     const scanPreviewImg = document.getElementById('scanPreviewImg');
@@ -670,9 +691,9 @@ Thank you for visiting!`;
       `).join('');
     }
 
-    // OCR handler for uploaded photo
-    receiptFileInput.addEventListener('change', async (event) => {
-      const file = event.target.files && event.target.files[0];
+    // Shared OCR handler for both Camera and Photo Library inputs
+    async function handleReceiptFile(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
       if (!file) return;
 
       scanErrorEl.classList.add('hidden');
@@ -719,9 +740,12 @@ Thank you for visiting!`;
         scanStatusText.textContent = 'Scan failed';
         scanProgressBar.style.width = '0%';
       } finally {
-        receiptFileInput.value = '';
+        inputEl.value = '';
       }
-    });
+    }
+
+    receiptFileInput.addEventListener('change', () => handleReceiptFile(receiptFileInput));
+    receiptCameraInput.addEventListener('change', () => handleReceiptFile(receiptCameraInput));
 
     // Built-in demo scan button
     demoScanBtn.addEventListener('click', () => {
